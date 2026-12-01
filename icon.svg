@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Red_Card">
+  <rect width="128" height="128" rx="28" fill="#FDF6EC"/>
+  <rect x="24" y="18" width="80" height="96" rx="12" fill="#FFFFFF" stroke="#E8DCC8" stroke-width="3"/>
+  <circle cx="38" cy="34" r="4" fill="#E8735A"/>
+  <circle cx="52" cy="34" r="4" fill="#F2B84B"/>
+  <circle cx="66" cy="34" r="4" fill="#7FB08A"/>
+  <rect x="36" y="46" width="56" height="3" rx="1.5" fill="#EADFCB"/>
+  <rect x="24" y="58" width="4" height="48" rx="2" fill="#EEAE92"/>
+  <rect x="36" y="62" width="56" height="6" rx="3" fill="#2B2B2B"/>
+  <rect x="36" y="76" width="56" height="6" rx="3" fill="#2B2B2B"/>
+  <rect x="36" y="90" width="38" height="6" rx="3" fill="#2B2B2B"/>
+  <rect x="36" y="106" width="56" height="3" rx="1.5" fill="#EADFCB"/>
+</svg>

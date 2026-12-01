@@ -1,0 +1,4 @@
+- insert:
+    - id: red-card
+      name: '@local/red-card'
+      config: {}
