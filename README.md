@@ -73,7 +73,7 @@ git clone https://github.com/CrzKn/Red_Card.git
 
 ### 验证安装
 
-在会话里让 Agent 调用 `red_card`，`action=list_templates`。若返回「可用模板（内置 + 用户上传）：cream-note / blank」，说明已加载 v0.2。若只返回旧文案或报未知 action，说明运行中的进程仍是旧模块——按上面的方式重载插件。
+在会话里让 Agent 调用 `red_card`，`action=list_templates`。若返回「可用模板（内置 + 用户上传）：cream-note / blank」，说明已加载 0.1.0。若只返回旧文案或报未知 action，说明运行中的进程仍是旧模块——按上面的方式重载插件。
 
 ## 🚀 快速开始
 
@@ -82,8 +82,8 @@ git clone https://github.com/CrzKn/Red_Card.git
 ```bash
 python scripts/make_background.py   # 生成内置模板（已随仓库提供）
 node scripts/demo.mjs               # 独立出图
-node scripts/selftest.mjs           # v0.1 自测（八组）
-node scripts/selftest-v02.mjs       # v0.2 模板库 / HTTP API / 工具自测（七组）
+node scripts/selftest.mjs           # 基础自测（八组）
+node scripts/selftest-v02.mjs       # 模板库 / HTTP API / 工具自测（七组）
 node --check client.js              # Client 半边语法检查
 ```
 
@@ -148,7 +148,7 @@ DSH_WEB_URL=http://127.0.0.1:<HOST_PORT> node scripts/verify-autofit.mjs
 | `lib/docparse.js` | 上传文档正文解析 |
 | `templates/cream-note.png` | 内置设计稿（1080×1440） |
 | `locale/*.json`、`icon.svg` | 插件展示元数据 |
-| `scripts/` | 背景生成、demo、v0.1/v0.2 自测、真实 Host HTTP 端到端验证 |
+| `scripts/` | 背景生成、demo、基础/模板库自测、真实 Host HTTP 端到端验证 |
 | `docs/DETAIL.md` | 详细文档（参数、模板库与 HTTP 通道设计、排版算法、限制与分期） |
 | `.gitignore` | 排除 `node_modules/`、`.pnpm-store/`、`output/`、`acl-recovery/` |
 
