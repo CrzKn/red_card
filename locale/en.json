@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Red_Card",
+    "title": "red_card",
     "description": "Deterministically typeset text onto a pre-designed background and emit 1080x1440 carousel PNGs, with a template library and sidebar preview.",
     "detail": "v0.2: tool plus right-sidebar panel. Ships 'cream-note' and 'blank' templates, and lets you upload your own design into a persistent library (DSH_HOME/redbook-card). The panel picks a template, edits copy, previews live and exports PNGs; the tool also exposes list_templates / save_template / delete_template. Accepts raw text (deterministic pagination) or pre-composed pages (rewritten by the Agent). Chinese line breaking, hanging punctuation, auto-fit font sizing and automatic pagination. No LLM call inside the plugin; #hashtags are publishing metadata, stripped before rendering."
   }

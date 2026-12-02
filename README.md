@@ -5,7 +5,7 @@
 ![version](https://img.shields.io/badge/version-0.1.0-blue)
 ![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-plugin-orange)
 
-把「原始文本 → Red_Card」这条链路做成一个可在会话里调用的工具 + 一个右侧栏可视化面板。你负责文案和设计稿，插件负责断行、避头尾、自动缩放、分页与出图——不依赖任何大模型，相同输入永远得到相同输出。
+把「原始文本 → red_card」这条链路做成一个可在会话里调用的工具 + 一个右侧栏可视化面板。你负责文案和设计稿，插件负责断行、避头尾、自动缩放、分页与出图——不依赖任何大模型，相同输入永远得到相同输出。
 
 ```text
 原始文本 ──(Agent 在会话里改写/拆页，可选)──► pages[]
@@ -43,12 +43,12 @@
 克隆仓库到本地，然后让 DSH 的 Agent 调用 `plugin_manager`：
 
 ```bash
-git clone https://github.com/CrzKn/Red_Card.git
+git clone https://github.com/CrzKn/red_card.git
 ```
 
 在会话里说：
 
-> 安装这个插件：`plugin_manager install_bundle`，target 填 `https://github.com/CrzKn/Red_Card`（或克隆后的本地绝对路径）。
+> 安装这个插件：`plugin_manager install_bundle`，target 填 `https://github.com/CrzKn/red_card`（或克隆后的本地绝对路径）。
 
 安装后重载插件（改了源码后也需要重载）：让 Agent 对精确 entryId `include:red-card` 先 `set_plugin enabled=false` 再 `enabled=true`。
 
@@ -116,7 +116,7 @@ DSH_WEB_URL=http://127.0.0.1:<HOST_PORT> node scripts/verify-autofit.mjs
 }
 ```
 
-或者打开右侧栏 guide 里的「Red_Card」面板，可视化地完成同样的事。
+或者打开右侧栏 guide 里的「red_card」面板，可视化地完成同样的事。
 
 ## 🧩 核心能力详解
 
@@ -147,10 +147,12 @@ DSH_WEB_URL=http://127.0.0.1:<HOST_PORT> node scripts/verify-autofit.mjs
 | `lib/detect.js` | 文字区留白自动检测（作建议初值） |
 | `lib/docparse.js` | 上传文档正文解析 |
 | `templates/cream-note.png` | 内置设计稿（1080×1440） |
-| `locale/*.json`、`icon.svg` | 插件展示元数据 |
+| `locale/*.json`、`assets/icon.png` | 插件展示元数据 |
 | `scripts/` | 背景生成、demo、基础/模板库自测、真实 Host HTTP 端到端验证 |
 | `docs/DETAIL.md` | 详细文档（参数、模板库与 HTTP 通道设计、排版算法、限制与分期） |
 | `.gitignore` | 排除 `node_modules/`、`.pnpm-store/`、`output/`、`acl-recovery/` |
+
+图标配置：顶层 `icon`（相对包根的路径，如 `assets/icon.png`）优先于 `exports["./icon"]`。**`exports` 必须包含 `"./package.json": "./package.json"`**，否则 Host 读不到清单、`icon` 会被忽略并回退默认图标。图标须为 SVG/PNG/JPEG/WebP、不超过 256 KiB，且位于包内。
 
 依赖：`@napi-rs/canvas@^1.2.0`（预编译 Skia 原生绑定，无 build 脚本）。字体默认使用系统的 `Microsoft YaHei`；需要跨机器一致时用 `style.fontPath` 指定随包分发的 OFL 中文字体。
 

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Red_Card",
+    "title": "red_card",
     "description": "把文本确定性地排版到设计好的背景模板上，生成 1080×1440 的多图轮播 PNG；支持模板上传与右侧栏预览。",
     "detail": "v0.2：工具 + 右侧栏面板。内置「奶油便签」「纯色空白」两个模板，并可上传自己的设计稿存进模板库（DSH_HOME/redbook-card）。面板可选模板、编辑文案、实时预览、一键生成 PNG；工具侧也有 list_templates / save_template / delete_template。支持 text（原样切页）与 pages（Agent 改写好的逐页文案）两种输入；实现中文断行、避头尾、autoFit 字号与自动分页。插件自身不调用 LLM；#话题 作为发布元数据自动剥离、绝不画到图上。"
   }

@@ -4,11 +4,13 @@
   "private": true,
   "type": "module",
   "description": "Deterministic text-to-image renderer for Xiaohongshu (RedBook) text carousels in DeepSeek Harness, with a template library and right-sidebar panel.",
+  "icon": "assets/icon.png",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
+    "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./assets/icon.png"
   },
   "files": [
     "index.js",
@@ -16,9 +18,9 @@
     "cordis.patch.yml",
     "lib",
     "templates",
+    "assets",
     "locale/*.json",
     "docs",
-    "icon.svg",
     "README.md"
   ],
   "dependencies": {

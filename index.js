@@ -179,7 +179,7 @@ const redbookCardTool = {
     '两种输入可切换：text=原始长文本（按段落/标点自动切页，文案原样保留）；pages=你在会话里改写/拆页好的逐页文案数组。原文出图：text 模式加 stripMarkdown=true，把 # / ## 标题渲染成放大加粗的标题行、** / > / ` 等符号剥离、正文一字不改；配合 balancePages=true 段落均衡分页 + distributeLines=true 行距撑开可消除部分页底部留白，把整篇文章原样排进 18 页内（配合 fontSize 40 左右）。',
     '可选 cover 作为封面第 1 页。模板可选内置 cream-note / blank，或模板库里用户上传的 id（list_templates 查询）；也可用 templatePath 直接指定背景图。',
     '若正文超出 maxPages（默认 18），会自动缩小正文字号重排直到装得下，不再报「超过 maxPages」错误；结果里 fontSizeAdjusted/fontSizeNote 会说明字号从多少调到多少。',
-    'v0.2 起右侧栏有「Red_Card」面板，可上传模板、选模板、编辑文字并预览；save_template / delete_template 也能从工具侧管理模板库。',
+    'v0.2 起右侧栏有「red_card」面板，可上传模板、选模板、编辑文字并预览；save_template / delete_template 也能从工具侧管理模板库。',
     '注意：#号开头的话题标签（如 #AI资讯）是发布时填写的元数据、不是正文，渲染前会被自动剥离，绝不出现在图片上；工具会单独返回 hashtags 列表供发布时复制。',
     'outputDir 建议传当前工作区的绝对路径；生成后请调用 present 工具把 PNG 路径交付给用户。',
   ].join(''),
@@ -286,7 +286,7 @@ const redbookCardTool = {
   presentCall: args => ({
     card: 'generic',
     title: args?.action === 'generate'
-      ? '生成 Red_Card 图片'
+      ? '生成 red_card 图片'
       : args?.action === 'save_template'
         ? '保存文字图模板'
         : args?.action === 'delete_template'

@@ -32,7 +32,7 @@ window.__ModuleLoader__.load({
       + '<text x="48" y="70" text-anchor="middle" font-size="20" fill="currentColor" fill-opacity=".5">?</text></svg>')
 
     const zh = {
-      'tab.title': 'Red_Card',
+      'tab.title': 'red_card',
       'guide.description': '选模板、写文案、实时预览，一键生成 1080×1440 轮播 PNG。',
       'section.template': '1 · 选择模板',
       'section.upload': '2 · 上传自己的模板',
@@ -116,7 +116,7 @@ window.__ModuleLoader__.load({
       'label.styleColor': '文字颜色',
       'label.saveStyle': '保存样式',
       'label.fontPreview': '字体预览',
-      'preview.sample': 'Red_Card Abc 123 样张',
+      'preview.sample': 'red_card Abc 123 样张',
       'status.styleSaved': '文字样式已保存到模板库，之后用这个模板出图都会用它。',
       'status.styleBuiltin': '内置模板样式不能改写；请上传为自己的模板后再保存样式。',
       'label.noBox': '此模板没有背景图（纯色空白模板无需标框）。',
