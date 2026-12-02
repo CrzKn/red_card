@@ -2,7 +2,7 @@
 
 > DeepSeek Harness 插件：把文本**确定性地**排版到「设计好的背景图 + 一块空白文字区」上，生成 1080×1440 的小红书多图轮播 PNG。插件自身**不调用 LLM**。
 
-![version](https://img.shields.io/badge/version-0.2.0-blue)
+![version](https://img.shields.io/badge/version-0.1.0-blue)
 ![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-plugin-orange)
 
 把「原始文本 → Red_Card」这条链路做成一个可在会话里调用的工具 + 一个右侧栏可视化面板。你负责文案和设计稿，插件负责断行、避头尾、自动缩放、分页与出图——不依赖任何大模型，相同输入永远得到相同输出。

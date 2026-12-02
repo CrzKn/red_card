@@ -1,6 +1,6 @@
 {
   "name": "@local/red-card",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "Deterministic text-to-image renderer for Xiaohongshu (RedBook) text carousels in DeepSeek Harness, with a template library and right-sidebar panel.",
