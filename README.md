@@ -160,7 +160,7 @@ DSH_WEB_URL=http://127.0.0.1:<HOST_PORT> node scripts/verify-autofit.mjs
 
 **工具没出现 / 报未知 action**：运行中的 Host 仍缓存旧模块。按「安装 → 验证安装」重载插件（对 `include:red-card` 先禁用再启用），必要时新建会话或重启 DSH。
 
-**面板请求报 401**：确认你是从已认证的 DSH Web GUI 打开的面板；脚本类请求用 `DSH_WEB_URL` 指向当前端口。端口每次 DSH 重启可能变化，以浏览器地址栏为准。
+**面板请求报 401**：面板的所有 `/api/red-card/*` 请求都经过 DSH 的 `connection.requestRejection` 准入校验（Host/Origin fence + 已认证 peer），因此只有在已认证的 DSH Web GUI 里打开面板才被放行。脚本类裸 HTTP 请求没有签名 cookie，会被 401「未通过 DSH 准入校验」挡下——这是预期行为。端口每次 DSH 重启可能变化，以浏览器地址栏为准。
 
 **出图文字跑出卡片**：用「文字区标框」把蓝框拖到真实留白区并「保存此位置」。自动检测对半透明磨砂卡、深色/渐变卡会漏判，属预期——它只作建议，最终位置以肉眼标框为准。
 

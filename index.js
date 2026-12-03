@@ -300,22 +300,46 @@ const redbookCardTool = {
 /** Register the tool always; register the panel's HTTP API once the web server is ready. */
 export function apply(ctx) {
   ctx.tools.register(redbookCardTool)
+
+  // The admission gate, when a Connection service is present. `admit` returns
+  // `{ peer }` or `{ rejection }`; we surface just the rejection status so the
+  // HTTP handler can 403/401 exactly like the sole `/api` route. Resolved
+  // lazily via ctx.get('connection') at request time, so ordering of service
+  // availability does not matter.
+  const makeAdmit = () => (request) => {
+    const connection = typeof ctx.get === 'function' ? ctx.get('connection') : undefined
+    if (!connection || typeof connection.requestRejection !== 'function') return undefined
+    try {
+      return connection.requestRejection(request)
+    } catch {
+      // Never let an admission error turn into an open door.
+      return 403
+    }
+  }
+
   const mount = (sctx) => {
     sctx.effect(() => {
-      const dispose = sctx.webServer.register({ ...API_ROUTE, handler: createApiHandler() })
+      const dispose = sctx.webServer.register({
+        ...API_ROUTE,
+        handler: createApiHandler({ admit: makeAdmit() }),
+      })
       return () => dispose()
     }, 'red-card: panel http api')
   }
-  // `webServer` is optional: a Host without a Web carrier still gets a fully
-  // working tool half. `ctx.inject` waits for the service and re-runs if it is
-  // replaced, which is the pattern used by dsh-free-search / git-graph bundles.
+  // `webServer` and `connection` are both optional: a Host without a Web
+  // carrier (or without the Connection service) still gets a fully working
+  // tool half. `ctx.inject` waits for the service and re-runs if it is
+  // replaced, which is the pattern used by dsh-free-search / git-graph.
   if (typeof ctx.inject === 'function') {
     ctx.inject(['webServer'], mount)
   } else {
     // Defensive fallback for minimal test contexts without ctx.inject.
     try {
       if (ctx.webServer && typeof ctx.webServer.register === 'function') {
-        const dispose = ctx.webServer.register({ ...API_ROUTE, handler: createApiHandler() })
+        const dispose = ctx.webServer.register({
+          ...API_ROUTE,
+          handler: createApiHandler({ admit: makeAdmit() }),
+        })
         if (typeof ctx.effect === 'function') ctx.effect(() => dispose, 'red-card: panel http api')
       }
     } catch {
