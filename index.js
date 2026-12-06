@@ -76,19 +76,23 @@ const parameters = {
     },
     maxCharsPerPage: {
       type: 'integer',
-      description: 'text 模式每页字数预算；省略时按 textBox 尺寸与 fontSize 自动估算。',
+      description: 'text 模式的每页字数软上限；省略时完全按真实排版高度装页。keepBlocks=true 时它只是软上限——绝不会把一个段落从中间切开，单段超过上限仍整段保留。',
     },
     stripMarkdown: {
       type: 'boolean',
-      description: '原文出图模式：为 true 时按语义处理 Markdown 标记——剥离 **加粗**、> 引用、`代码`、链接/图片语法等，并把 # / ## 标题转为「放大加粗的标题行」（字号 = 正文 × titleScale，默认 1.35 倍），正文文字一字不改。配合 text + 较小 fontSize / 较大 maxCharsPerPage 可把长篇文章原样排进 18 页内。',
+      description: '原文出图模式：为 true 时按语义处理 Markdown 标记——剥离 **加粗**、> 引用、`代码`、链接/图片语法等，并把 # / ## 标题转为「放大加粗的标题行」（字号 = 正文 × titleScale，默认 1.35 倍），正文文字一字不改。配合 text + 较小 fontSize 可把长篇文章原样排进 18 页内。',
+    },
+    keepBlocks: {
+      type: 'boolean',
+      description: '整段不跨页（默认 true）：按真实排版高度装页，一段文字放不下就整段移到下一页，绝不把一段拆成两页——即使前一页底部还留有空白。只有当单段比整页还长时，才缩小该页字号把它塞进一页（不低于 style.minFontSize / 12px）。设为 false 恢复旧的「按估算字数切页」行为。',
     },
     balancePages: {
       type: 'boolean',
-      description: '段落均衡分页：为 true 时把段落按每页平均字数重新打包，标题与后文粘连避免孤行，消除部分页底部的大片留白。原文出图模式（stripMarkdown=true）下建议开启；默认 false 保持原有分页行为。',
+      description: '旧版段落均衡分页：按估算字数把段落平均重新打包。仅在 keepBlocks=false 时生效；keepBlocks=true（默认）时忽略。',
     },
     maxPages: {
       type: 'integer',
-      description: '最多生成几页，默认 18（小红书单篇图文的图片上限）；超出会报错并提示调整。',
+      description: '最多生成几页，默认 18（小红书单篇图文的图片上限）；超出会自动缩小正文字号重排，装不下才报错。',
     },
     showPageNumber: {
       type: 'boolean',
@@ -176,7 +180,8 @@ const redbookCardTool = {
   description: [
     '把文本排版到「已经设计好的背景图 + 一块空白文字区」上，生成 1080×1440 的小红书多图轮播 PNG。',
     '本工具不调用 LLM、不改写文案，只做确定性渲染。',
-    '两种输入可切换：text=原始长文本（按段落/标点自动切页，文案原样保留）；pages=你在会话里改写/拆页好的逐页文案数组。原文出图：text 模式加 stripMarkdown=true，把 # / ## 标题渲染成放大加粗的标题行、** / > / ` 等符号剥离、正文一字不改；配合 balancePages=true 段落均衡分页 + distributeLines=true 行距撑开可消除部分页底部留白，把整篇文章原样排进 18 页内（配合 fontSize 40 左右）。',
+    '两种输入可切换：text=原始长文本（按段落/标点自动切页，文案原样保留）；pages=你在会话里改写/拆页好的逐页文案数组。原文出图：text 模式加 stripMarkdown=true，把 # / ## 标题渲染成放大加粗的标题行、** / > / ` 等符号剥离、正文一字不改；配合 distributeLines=true 行距撑开可消除部分页底部留白，把整篇文章原样排进 18 页内（配合 fontSize 40 左右）。',
+    '分页规则：默认 keepBlocks=true，按真实排版高度装页，一段文字绝不跨页——当前页放不下整段就整段移到下一页，哪怕前一页底部还留有空白；只有单段比整页还长时才缩小该页字号塞进一页。需要旧的「按估算字数切页」行为时传 keepBlocks=false（可再配 balancePages=true）。',
     '可选 cover 作为封面第 1 页。模板可选内置 cream-note / blank，或模板库里用户上传的 id（list_templates 查询）；也可用 templatePath 直接指定背景图。',
     '若正文超出 maxPages（默认 18），会自动缩小正文字号重排直到装得下，不再报「超过 maxPages」错误；结果里 fontSizeAdjusted/fontSizeNote 会说明字号从多少调到多少。',
     'v0.2 起右侧栏有「red_card」面板，可上传模板、选模板、编辑文字并预览；save_template / delete_template 也能从工具侧管理模板库。',
@@ -199,7 +204,7 @@ const redbookCardTool = {
         '可用模板（内置 + 用户上传）：',
         ...describeTemplates(templates),
         `默认排版样式：${JSON.stringify(LIBRARY_DEFAULTS.style)}`,
-        '每页字数：省略 maxCharsPerPage 时按文字区尺寸与字号自动估算（cream-note 默认约 118 字/页），也可显式指定。',
+        '每页容量：默认按真实排版高度装页且整段不跨页（keepBlocks=true）；maxCharsPerPage 只是软上限，省略时完全按高度装页。',
         '话题标签：#号开头的标签会在渲染前自动剥离、不会出现在图片上；结果里单独返回 hashtags。',
         '模板库：右侧栏面板可上传自定义背景图；也可用 save_template（templateName + templateDataUrl）从工具侧保存。',
         '下一步：调用 action=generate，传 text 或 pages，并给出 outputDir。',

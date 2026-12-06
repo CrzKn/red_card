@@ -19,7 +19,8 @@
 
 ## ✨ 功能特性
 
-- **三种输入模式**：`text` 自动切页 / `pages` 由 Agent 编排 / `text`+`stripMarkdown` 原文出图（标题放大加粗、段落均衡分页、行距撑开）
+- **三种输入模式**：`text` 自动切页 / `pages` 由 Agent 编排 / `text`+`stripMarkdown` 原文出图（标题放大加粗、行距撑开）
+- **整段不跨页（默认）**：按真实排版高度装页，一段放不下就整段移到下一页，绝不把一段拆成两页；单段比整页还长时只缩小该页字号
 - **排版引擎**：中文断行与避头尾、autoFit 字号、自动分页、超 `maxPages` 自动缩小字号重排
 - **可视化标框**：拖拽蓝框贴合图片留白卡片，所见即所得、实时刷新预览；坐标写回模板库长期生效
 - **模板库**：上传自己的设计稿，持久化到 `DSH_HOME/redbook-card`，可重命名、删除、重新建议文字区
@@ -95,7 +96,9 @@ node scripts/verify-maxpages.mjs    # maxPages 默认值回归
 node scripts/verify-detect.mjs      # 三张示例模板的留白自动识别 + 出图回归
 node scripts/verify-boxeditor.mjs   # 可视化标框端点 + 预览坐标覆盖
 node scripts/verify-rawmode.mjs     # 原文出图：Markdown 清洗 + 长文压进 ≤18 页
-node scripts/verify-typography.mjs  # 标题放大加粗 + 段落均衡分页 + 行距撑开
+node scripts/verify-typography.mjs  # 标题放大加粗 + 旧版段落均衡分页 + 行距撑开
+node scripts/verify-keepblocks.mjs  # 整段不跨页：每段只出现在一页 + 无页溢出
+node scripts/verify-oversize-block.mjs # 超长单段：只缩该页字号、不丢字
 node scripts/verify-docimport.mjs   # 上传文档解析正文
 node scripts/verify-styleeditor.mjs # 样式编辑器一期：字体枚举 + /style 写回
 node scripts/verify-autofit.mjs     # 超 maxPages 自动降字号 + 调整说明透传
@@ -128,7 +131,7 @@ DSH_WEB_URL=http://127.0.0.1:<HOST_PORT> node scripts/verify-autofit.mjs
 
 **长文超出上限自动降字号**：正文按当前字号排出的页数超过 `maxPages`（默认 18）时，不再报「超过 maxPages」错误，而是自动循环缩小正文字号、按新字号重新估算每页字数并重排，直到页数落进上限（或降到 12px 安全下限），图片照常生成。同时以温和提醒替代红框警告：「已动态调整正文字号：52px → 40px，全文 17 页已适配上限。」（预览提示、生成完成弹框、工具 `summary` 三处一致）。见 `scripts/verify-autofit.mjs`。
 
-**长文原文出图**：输入模式切到「模式 C · 原文出图」，把整篇文章原样粘进正文框——`#`/`##` 标题会自动放大加粗（倍率默认 1.35）、`**`/`>` 等 Markdown 符号会剥离、**正文一个字不改**；字号默认 40、可配合「每页字数上限」「标题倍率」「标题加粗」调节，并默认开启「段落均衡分页」「行距自动撑开」消除部分页底部留白。一篇 2400 字长文模式 C 出 16 页、开启均衡+撑开后重排为 13 页且标题突出、底部铺满（同样内容模式 A 默认字号会出 29 页），均不超 18 页上限。见 `scripts/verify-rawmode.mjs` 与 `scripts/verify-typography.mjs`。
+**长文原文出图**：输入模式切到「模式 C · 原文出图」，把整篇文章原样粘进正文框——`#`/`##` 标题会自动放大加粗（倍率默认 1.35）、`**`/`>` 等 Markdown 符号会剥离、**正文一个字不改**；字号默认 40、可配合「每页字数软上限」「标题倍率」「标题加粗」调节，并默认开启「整条不跨页（推荐）」「行距自动撑开」。历史实测（`keepBlocks` 上线前）：一篇 2400 字长文模式 C 出 16 页、开启均衡+撑开后重排为 13 页且标题突出、底部铺满（同样内容模式 A 默认字号会出 29 页），均不超 18 页上限。见 `scripts/verify-rawmode.mjs`、`scripts/verify-typography.mjs` 与 `scripts/verify-keepblocks.mjs`。
 
 **面板规范**：5 个模块（选择模板 / 文字区标框 / 文字样式 / 编辑文案 / 预览生成）的标题均可点击折叠或展开；「上传模板」已收进「选择模板」标题栏的按钮，点击弹出上传弹窗；生成结果区不受折叠影响。「预览与生成」的输出目录框下有「选择文件夹」按钮，点它调起系统原生目录选择器；省略输出目录时每次生成落进独立的时间戳子目录，连续点「生成 PNG」不会互相覆盖。面板无第二条 header、继承会话底色与字号，只使用设计系统里真实存在的 `--dsw-*` token；表单 label 全部关联、反馈区带 `role`、图片失败有占位图。
 

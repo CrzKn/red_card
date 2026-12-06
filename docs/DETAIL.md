@@ -18,13 +18,14 @@
 
 ## 三种输入模式
 
-- **模式 A — `text`（原样切页）**：传一整段原始文本。插件按空行分段，尽量保持整段不跨页；单段超长时在句号/分号/逗号处断开。文案一字不改。适合短文案（几十到几百字）。
+- **模式 A — `text`（原样切页）**：传一整段原始文本。插件按空行分段，并**按真实排版高度**装页：一段放不下就整段移到下一页，**绝不把一段拆成两页**（`keepBlocks=true`，默认）；只有单段比整页还长时，才缩小该页字号把它塞进一页（仍放不下才按高度兜底切分且不丢字）。文案一字不改。适合短文案（几十到几百字）。
 - **模式 B — `pages`（Agent 已编排）**：Agent 在会话里用 LLM 改写、精简、拆成每页 60~80 字，再作为字符串数组传入。插件只负责把每个字符串放进文字区。适合长文，但文案由 Agent 改写而非原文。
-- **模式 C — `text` + `stripMarkdown=true`（原文出图）**：把整篇文章原文原封不动贴进 `text`，设 `stripMarkdown=true` 做语义化清洗——`#`/`##` 标题渲染成**放大加粗的标题行**（字号 = 正文 × `titleScale`，默认 1.35 倍；`titleBold` 默认 true），`**加粗**`/`>` 引用/列表/围栏代码/链接等符号剥离但保留全部文字，正文一字不改。配合较小 `fontSize`（面板默认 40）、`balancePages=true`（段落均衡分页，消除部分页底部留白）与 `distributeLines=true`（短页行距自动撑开铺满卡片），把长文**原样**排进 ≤18 页。适合「不想改写原文、又要出图」的场景。字号越小、每页字数越多，页数越少，但可读性下降。标题字号/加粗/均衡/撑开均为排版优化，不改正文文字；模式 A/B 与 `stripMarkdown=false` 时这些标题样式不生效。
+- **模式 C — `text` + `stripMarkdown=true`（原文出图）**：把整篇文章原文原封不动贴进 `text`，设 `stripMarkdown=true` 做语义化清洗——`#`/`##` 标题渲染成**放大加粗的标题行**（字号 = 正文 × `titleScale`，默认 1.35 倍；`titleBold` 默认 true），`**加粗**`/`>` 引用/列表/围栏代码/链接等符号剥离但保留全部文字，正文一字不改。配合较小 `fontSize`（面板默认 40）与 `distributeLines=true`（短页行距自动撑开铺满卡片），把长文**原样**排进 ≤18 页；默认 `keepBlocks=true` 保证每段都不跨页（标题行会与后一段粘连，避免标题孤行）。适合「不想改写原文、又要出图」的场景。字号越小、每页字数越多，页数越少，但可读性下降。标题字号/加粗/撑开均为排版优化，不改正文文字；模式 A/B 与 `stripMarkdown=false` 时这些标题样式不生效。
 
-三者可加 `cover`：作为第 1 页封面，居中、字号放大 1.55 倍、自动缩放以适配。右侧栏面板「3 · 编辑文案」下的**输入模式**三选一 radio 切换：模式 A 默认、模式 B（原文用 `---` 单独成行手动分页）、模式 C（出现「正文字号(px)」「每页字数上限」「标题倍率」「标题加粗」控件，以及「段落均衡分页」「行距自动撑开」两个复选框）。
+三者可加 `cover`：作为第 1 页封面，居中、字号放大 1.55 倍、自动缩放以适配。右侧栏面板「3 · 编辑文案」下的**输入模式**三选一 radio 切换：模式 A 默认、模式 B（原文用 `---` 单独成行手动分页）、模式 C（出现「正文字号(px)」「每页字数软上限」「标题倍率」「标题加粗」控件，以及「整条不跨页（推荐）」「行距自动撑开」两个复选框；取消「整条不跨页」即回退到旧的按估算字数均衡切页）。
 
-> 实测参考：一篇 2396 字 / 25 段的长文，模式 A 默认字号 52 会出 29 页（超 18 页上限）；模式 C 字号 40 出 16 页、文字完整可读。开启 `balancePages` + `distributeLines` 后重排为 13 页、标题放大加粗、多数页 9–13 行铺满卡片（对比原先第 15 页仅 4 行、底部留白明显）。清洗只去掉 Markdown 符号、不动一个字；`#话题` 仍照常剥离到 `hashtags`（见下）。
+> 实测参考（历史数据，`keepBlocks` 上线前的按字数切页）：一篇 2396 字 / 25 段的长文，模式 A 默认字号 52 会出 29 页（超 18 页上限）；模式 C 字号 40 出 16 页、文字完整可读。开启 `balancePages` + `distributeLines` 后重排为 13 页、标题放大加粗、多数页 9–13 行铺满卡片（对比原先第 15 页仅 4 行、底部留白明显）。清洗只去掉 Markdown 符号、不动一个字；`#话题` 仍照常剥离到 `hashtags`（见下）。
+> 现版本默认 `keepBlocks=true`：分页不再按估算字数，而是按每段真实排版高度装页，同一篇文档的页数会明显少于上表，且不会出现「前一页还有空白却把一段拆成两页」。回归见 `scripts/verify-keepblocks.mjs`（断言每段只出现在一页、且无页溢出）与 `scripts/verify-oversize-block.mjs`（超长单段只缩该页字号、不丢字）。
 
 ## 文档导入（上传文件解析正文）
 
@@ -63,9 +64,10 @@
 | `outputDir` | string | PNG 输出目录，**建议传当前工作区绝对路径** |
 | `prefix` | string | 文件名前缀，默认 `card` |
 | `stripMarkdown` | boolean | 模式 C 原文出图：`text`/`pages`/`cover` 渲染前语义化清洗——剥离 `**`/`>`/列表/代码/链接符号，`#`/`##` 标题转为放大加粗标题行；正文一字不改。默认 false。配合 `text` + 较小 `style.fontSize`（约 40）/ 较大 `maxCharsPerPage` 可把长文原样排进 18 页 |
-| `balancePages` | boolean | 段落均衡分页：把段落按每页平均字数重排、标题与后文粘连避免孤行，消除部分页底部留白。原文出图模式建议开启；默认 false |
+| `keepBlocks` | boolean | **整段不跨页，默认 true**：按真实排版高度（逐段 `layoutLines` 实测行高）装页，一段放不下就整段移到下一页，绝不把一段拆成两页——哪怕前一页底部还留有空白。只有单段比整页还长时，才只缩小**该页**字号把它塞进一页（下限 `style.minFontSize` / 12px，仍放不下才按高度兜底切分且不丢字）。设为 false 恢复旧的「按估算字数切页」 |
+| `balancePages` | boolean | 旧版段落均衡分页：按估算字数把段落平均重排、标题与后文粘连。仅在 `keepBlocks=false` 时生效，默认 false |
 | `style` | object | 排版样式，可含 `fontSize`（默认 52）、`lineHeight`（默认 1.65）、`color`、`fontPath` 等；模式 C 调小 `fontSize` 减页数 |
-| `maxCharsPerPage` | integer | 模式 A/C 每页字数上限；省略时按文字区与字号自动估算 |
+| `maxCharsPerPage` | integer | 模式 A/C 每页字数**软上限**；`keepBlocks=true` 时绝不会把一段从中间切开（单段超限仍整段保留），省略时完全按真实排版高度装页 |
 | `maxPages` | integer | 页数上限，默认 18（小红书单篇图文上限；早期为 9，现已放宽） |
 | `showPageNumber` | boolean | 是否绘制 `n / N` |
 | `textBox` | `{x,y,width,height}` | 覆盖空白贴字区；`save_template` 时可存为模板默认值 |
@@ -129,7 +131,7 @@
 - `index.js` 在 `apply()` 里通过 `ctx.inject(['webServer'], mount)` 在 Web Server 就绪后注册一条 `kind:'prefix'`, `path:'/api/red-card'` 路由（用 `ctx.effect` 挂 disposer）。**`webServer` 故意不写进模块级 `inject`**，这样没有 Web Server 的 Host 仍能使用工具半边；`ctx.inject` 会在服务替换时重跑。
 - **DSH 准入校验（接入 connection）**：`apply()` 里用 `makeAdmit()` 惰性取 `ctx.get('connection')`，每次请求调用 `connection.requestRejection(request)`——它施加 Host/Origin fence、要求已认证的浏览器/API peer，返回 `undefined`（放行）或 `401`/`403`（拒绝），与 Host 独占的 `/api` 路由完全一致。该闭包作为 `createApiHandler({ admit })` 传入 `lib/api.js`。**`connection` 与 `webServer` 一样是可选服务**：没有 Connection 服务的 Host 自动回退到下面的 loopback 检查，工具半边照常工作。被拒时统一返回 `403`/`401` 且 body 为 `{ok:false, error:"未通过 DSH 准入校验"}`。
 - `lib/api.js` 是唯一 handler：先过上面的 `admit` 闸门（无 connection 时回退校验 `req.socket.remoteAddress` 为 loopback）、JSON body ≤24 MiB；`GET /file` 只允许读插件自己的 output/preview/templates 目录，或本次进程刚生成的精确文件路径（`readableFiles` 集合），防止任意文件读取。
-- 端点：`GET context`（另返回 `fonts`：渲染器实际可用字体，CJK 优先）/ `GET fonts`（字体枚举，供样式编辑器下拉）/ `POST style`（`{id, style}`，把 `fontFamily`/`fontSize`/`color` 写回用户模板库，内置模板 400）/ `POST open-templates`（在 OS 文件管理器中打开用户模板图片所在目录；路径由服务端固定为 `templates/`，不接受外部传入，`{inspect:true}` 只返回路径不弹窗，供回归测试用）/ `GET thumbnail?id=`（240×320）/ `GET background?id=`（原始全分辨率背景，供标框精确定位；无背景的纯色模板返回 404）/ `GET file?path=` / `POST detect`（`{dataUrl}` 上传图 或 `{id}` 已存模板，返回建议坐标 `textBox`，检测不到为 null）/ `POST import`（`{name, dataUrl}` 解析上传文档，返回 `{ok, text, filename, format}`，见「文档导入」）/ `POST templates` / `POST relocate`（`{id, textBox?}` 写回标框坐标，不传 textBox 则重新检测）/ `DELETE templates?id=` / `POST preview`（360×480 逐页 data URL）/ `POST generate`。`POST preview/generate` 请求体可带 `textBox` 覆盖模板库坐标——这是「标框所见即所得」的实现基础；样式编辑器第一期的 `style: {fontFamily, fontSize, color}` 同样作为部分覆盖带入（与模式 C 的 `style` 字段合并）；模式 C 原文出图另带 `stripMarkdown: true` / `balancePages: true` / `style: {fontSize, titleScale, titleBold, distributeLines}` / `maxCharsPerPage`，`renderOptions()` 把 `stripMarkdown`/`balancePages` 透传给渲染器、`style` 由 `resolveTemplate` 合并后带入（不要重复覆盖）。
+- 端点：`GET context`（另返回 `fonts`：渲染器实际可用字体，CJK 优先）/ `GET fonts`（字体枚举，供样式编辑器下拉）/ `POST style`（`{id, style}`，把 `fontFamily`/`fontSize`/`color` 写回用户模板库，内置模板 400）/ `POST open-templates`（在 OS 文件管理器中打开用户模板图片所在目录；路径由服务端固定为 `templates/`，不接受外部传入，`{inspect:true}` 只返回路径不弹窗，供回归测试用）/ `GET thumbnail?id=`（240×320）/ `GET background?id=`（原始全分辨率背景，供标框精确定位；无背景的纯色模板返回 404）/ `GET file?path=` / `POST detect`（`{dataUrl}` 上传图 或 `{id}` 已存模板，返回建议坐标 `textBox`，检测不到为 null）/ `POST import`（`{name, dataUrl}` 解析上传文档，返回 `{ok, text, filename, format}`，见「文档导入」）/ `POST templates` / `POST relocate`（`{id, textBox?}` 写回标框坐标，不传 textBox 则重新检测）/ `DELETE templates?id=` / `POST preview`（360×480 逐页 data URL）/ `POST generate`。`POST preview/generate` 请求体可带 `textBox` 覆盖模板库坐标——这是「标框所见即所得」的实现基础；样式编辑器第一期的 `style: {fontFamily, fontSize, color}` 同样作为部分覆盖带入（与模式 C 的 `style` 字段合并）；模式 C 原文出图另带 `stripMarkdown: true` / `keepBlocks` / `style: {fontSize, titleScale, titleBold, distributeLines}` / `maxCharsPerPage`，`renderOptions()` 把 `stripMarkdown`/`keepBlocks`（`body.keepBlocks !== false`）/`balancePages` 透传给渲染器、`style` 由 `resolveTemplate` 合并后带入（不要重复覆盖）。
 - `POST preview` 与 `POST generate` 都复用 `generate()` 写真实 PNG，再缩略返回，因此预览即成品、不存在两套渲染逻辑。
 
 ### 打开面板

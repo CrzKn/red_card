@@ -26,7 +26,10 @@ const raw = await fs.readFile(SOURCE, 'utf8')
 const text = raw.split('\n').slice(1).join('\n').trim()
 assert.ok(text.length > 500, 'brief source looks too short')
 
-// 1) No maxPages -> default 18 must let the 11-page brief through.
+// 1) No maxPages -> default 18 must let the multi-page brief through.
+//    (Measured, whole-paragraph pagination packs denser than the old
+//    character-budget chunking, so this brief is no longer 11 pages — what
+//    matters is that it renders many pages under the default cap.)
 const result = await generate({
   templateId: 'cream-note',
   cover: 'AI观察员 · 今日简报',
@@ -35,7 +38,9 @@ const result = await generate({
   outputDir: OUT,
   showPageNumber: true,
 })
-assert.ok(result.pageCount > 9, `expected >9 pages to reproduce the issue, got ${result.pageCount}`)
+assert.ok(result.pageCount > 5, `expected a multi-page brief, got ${result.pageCount}`)
+assert.ok(result.pageCount <= 18, `default maxPages=18 must not be exceeded, got ${result.pageCount}`)
+assert.equal(result.fontSizeAdjusted, false, 'default cap should not need a font shrink')
 assert.equal(result.files.length, result.pageCount)
 for (const f of result.files) {
   assert.ok((await fs.stat(f.path)).size > 1000, `missing/empty output: ${f.path}`)

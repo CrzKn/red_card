@@ -67,15 +67,15 @@ window.__ModuleLoader__.load({
       'mode.raw': '原文出图 · 标题加粗、清洗 Markdown',
       'desc.text': '把正文按字数和段落自动切成多页，文字原样保留，适合已经写好的短文。',
       'desc.manual': '用 --- 单独成行手动分隔每一页，精确控制每页内容，适合你已编排好的逐页文案。',
-      'desc.raw': '整篇文章原样粘贴：# / ## 标题自动放大加粗、** / > / ` 等符号剥离、正文一字不改；字号 40 左右可把长文排进 18 页，字数上限留空则按字号自动估算。',
+      'desc.raw': '整篇文章原样粘贴：# / ## 标题自动放大加粗、** / > / ` 等符号剥离、正文一字不改；默认整条不跨页，字号 40 左右可把长文排进 18 页，字数上限留空则完全按排版高度装页。',
       'label.fontSize': '正文字号（px）',
-      'label.maxChars': '每页字数上限',
-      'hint.raw': '把整篇文章原文粘贴进来：# / ## 标题自动放大加粗、** / > / ` 等符号剥离，正文一字不改；字号 40 左右可把长文压进 18 页。字数上限留空则按字号自动估算。',
+      'label.maxChars': '每页字数软上限（可留空）',
+      'hint.raw': '把整篇文章原文粘贴进来：# / ## 标题自动放大加粗、** / > / ` 等符号剥离，正文一字不改；默认整条不跨页，字号 40 左右可把长文压进 18 页。字数上限留空则完全按排版高度装页。',
       'label.titleScale': '标题倍率',
       'label.titleBold': '标题加粗',
-      'label.balancePages': '段落均衡分页（消除页尾留白）',
+      'label.keepBlocks': '整条不跨页（推荐）',
       'label.distributeLines': '行距自动撑开（短页铺满卡片）',
-      'hint.typography': '标题按「正文字号 × 倍率」放大；段落均衡 + 行距撑开可消除部分页底部的大片留白。均为排版优化，不改正文文字。',
+      'hint.typography': '标题按「正文字号 × 倍率」放大；默认整条不跨页：一条放不下就整条移到下一页，不会把一条拆成两页；行距撑开可消除短页底部的留白。均为排版优化，不改正文文字。',
       'label.showPageNumber': '显示页码',
       'label.outputDir': '输出目录',
       'label.chooseFolder': '选择文件夹',
@@ -197,13 +197,13 @@ window.__ModuleLoader__.load({
       'desc.manual': 'Put --- on its own line to separate pages by hand for precise control — best for page-by-page copy you have already arranged.',
       'desc.raw': 'Paste a whole article as-is: # / ## headings become enlarged and bold, ** / > / ` markers are stripped, the wording stays byte-for-byte; a font size around 40 fits a long article into 18 pages. Leave the char cap blank to auto-estimate from font size.',
       'label.fontSize': 'Body font size (px)',
-      'label.maxChars': 'Chars per page cap',
-      'hint.raw': 'Paste a whole article: # / ## headings become enlarged & bold, ** / > / ` markers are stripped, the wording stays byte-for-byte; a font size around 40 fits a long article into 18 pages. Leave the char cap blank to auto-estimate from font size.',
+      'label.maxChars': 'Chars per page (soft cap, optional)',
+      'hint.raw': 'Paste a whole article: # / ## headings become enlarged & bold, ** / > / ` markers are stripped, the wording stays byte-for-byte; paragraphs are never split across cards by default, and a font size around 40 fits a long article into 18 pages. Leave the char cap blank to pack purely by laid-out height.',
       'label.titleScale': 'Heading scale',
       'label.titleBold': 'Bold headings',
-      'label.balancePages': 'Balance pages (remove trailing blank space)',
+      'label.keepBlocks': 'Keep each paragraph whole (recommended)',
       'label.distributeLines': 'Spread lines (fill short pages)',
-      'hint.typography': 'Headings scale to "body size × scale"; balanced pages + line spreading remove the blank band at the bottom of sparse pages. Layout only — the wording is untouched.',
+      'hint.typography': 'Headings scale to "body size × scale". By default a paragraph is never split across two cards: if it does not fit, it moves whole to the next card. Line spreading removes the blank band at the bottom of sparse pages. Layout only — the wording is untouched.',
       'label.showPageNumber': 'Show page numbers',
       'label.outputDir': 'Output directory',
       'label.chooseFolder': 'Choose folder',
@@ -703,7 +703,7 @@ color:var(--rb-fg);font-family:inherit;font-size:var(--dsh-content-font-size,14p
           // Typography controls (mode C only). Defaults mirror DEFAULT_STYLE.
           const [titleScale, setTitleScale] = React.useState(1.35)
           const [titleBold, setTitleBold] = React.useState(true)
-          const [balancePages, setBalancePages] = React.useState(true)
+          const [keepBlocks, setKeepBlocks] = React.useState(true)
           const [distributeLines, setDistributeLines] = React.useState(true)
           // Phase-1 style editor (single text box): font size / colour / family
           // for the selected template. Loaded from the template's own style and
@@ -900,7 +900,10 @@ color:var(--rb-fg);font-family:inherit;font-size:var(--dsh-content-font-size,14p
                 ...base,
                 text,
                 stripMarkdown: true,
-                balancePages: !!balancePages,
+                // Whole paragraphs never straddle a page. Opting out falls back
+                // to the legacy character-budget pagination (balanced chunks).
+                keepBlocks: !!keepBlocks,
+                balancePages: !keepBlocks,
                 style,
                 maxCharsPerPage: Number.isFinite(cap) && cap > 0 ? cap : undefined,
               }
@@ -1386,8 +1389,8 @@ color:var(--rb-fg);font-family:inherit;font-size:var(--dsh-content-font-size,14p
                       copy('label.titleBold')))),
                 h('p', { className: 'rb-hint' }, copy('hint.typography')),
                 h('label', { className: 'rb-check' },
-                  h('input', { type: 'checkbox', checked: balancePages, onChange: event => { setBalancePages(event.target.checked); markStale() } }),
-                  copy('label.balancePages')),
+                  h('input', { type: 'checkbox', checked: keepBlocks, onChange: event => { setKeepBlocks(event.target.checked); markStale() } }),
+                  copy('label.keepBlocks')),
                 h('label', { className: 'rb-check' },
                   h('input', { type: 'checkbox', checked: distributeLines, onChange: event => { setDistributeLines(event.target.checked); markStale() } }),
                   copy('label.distributeLines')))
