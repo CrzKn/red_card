@@ -68,7 +68,7 @@ const parameters = {
     },
     outputDir: {
       type: 'string',
-      description: 'PNG 输出目录的绝对路径。强烈建议传当前工作区的绝对路径；省略时写到 DSH_HOME/redbook-card/output 下的带时间戳子目录。',
+      description: 'PNG 输出目录的绝对路径。强烈建议传当前工作区的绝对路径；省略时回退到进程工作目录下的 redbook-output。',
     },
     prefix: {
       type: 'string',

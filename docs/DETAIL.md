@@ -73,7 +73,7 @@
 | `textBox` | `{x,y,width,height}` | 覆盖空白贴字区；`save_template` 时可存为模板默认值 |
 | `style` | object | `fontFamily` / `fontPath` / `fontSize` / `minFontSize` / `lineHeight` / `color` / `background` / `align` / `verticalAlign` / `letterSpacing`；模式 C 标题/铺空：`titleScale`（标题字号倍率，默认 1.35）/ `titleBold`（标题加粗，默认 true）/ `distributeLines`（短页行距撑开铺满卡片，默认 false）/ `maxLineGap`（撑开的额外行距上限像素，默认行高的 1.6 倍——6–13 行页仍铺满、2–3 行稀疏末页不会过度松散）|
 
-`outputDir` 省略时写到 `DSH_HOME/redbook-card/output/<时间戳>-<随机码>`。由于工具的 `ToolRunContext` 不含 cwd，**显式传绝对路径最可靠**。通过面板 `/generate` 接口时，省略 `outputDir` 或显式传插件默认目录都会落进一个独立的时间戳子目录，连续生成互不覆盖；只有传入其它自定义绝对路径才会按原样写入。
+`outputDir` 省略时，工具侧 `generate()` 回退到 `<进程工作目录>/redbook-output`（`ToolRunContext` 不含 cwd），**显式传绝对路径最可靠**。通过面板 `/generate` 接口时，省略 `outputDir` 或显式传插件默认目录（`DSH_HOME/redbook-card/output`）都会落进该默认目录下一个独立的时间戳子目录，连续生成互不覆盖；只有传入其它自定义绝对路径才会按原样写入。
 
 > `maxPages` 默认值在当前版本（0.1.0）中已从 9 调整为 **18**：小红书单篇图文的图片上限已从早期的 9 张放宽到 18 张（[少数派实测](https://sspai.com/post/95712)、[2026 发布教程](https://www.qipou.com/18225.html)）。9 页是旧限制，已不适用。该上限只是保护性的硬顶，仍需以你 App 发布页的当前提示为准；若一次要发超过 18 页，得拆成多篇笔记。`scripts/verify-maxpages.mjs` 是这条默认值变更的回归测试：省略 `maxPages` 时 11 页简报可正常出图。`maxPages` 仍是硬顶——但超出时不再直接报错，而是自动缩小正文字号重排到装得下（见下一条）。
 
