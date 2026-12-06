@@ -87,6 +87,7 @@ window.__ModuleLoader__.load({
       'label.next': '下一页',
       'label.hashtags': '话题标签（不会画到图上）',
       'label.copy': '复制',
+      'label.copyBody': '复制正文内容',
       'label.copyPaths': '复制全部路径',
       'label.page': '页',
       'label.of': '/',
@@ -215,6 +216,7 @@ window.__ModuleLoader__.load({
       'label.next': 'Next',
       'label.hashtags': 'Hashtags (never drawn)',
       'label.copy': 'Copy',
+      'label.copyBody': 'Copy body text',
       'label.copyPaths': 'Copy all paths',
       'label.page': 'Page',
       'label.of': '/',
@@ -330,6 +332,7 @@ color:var(--rb-fg);font-family:inherit;font-size:var(--dsh-content-font-size,14p
 .rb-field>label{font-size:.86em;color:var(--rb-muted)}
 .rb-field-label-row{display:flex;align-items:center;gap:8px}
 .rb-field-label-row>label{font-size:.86em;color:var(--rb-muted)}
+.rb-field-label-row>.rb-btn{margin-left:auto;flex:none}
 .rb-hint{font-size:.79em;color:var(--rb-muted);margin:4px 0 0}
 .rb-import{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
 .rb-import .rb-hint{margin:0;flex:1 1 200px}
@@ -1331,7 +1334,14 @@ color:var(--rb-fg);font-family:inherit;font-size:var(--dsh-content-font-size,14p
                 className: 'rb-input', value: cover, placeholder: copy('placeholder.cover'),
                 onChange: event => { setCover(event.target.value); markStale() },
               })),
-            h(Field, { label: copy('label.body'), hint: copy('hint.hashtags') },
+            h(Field, {
+              label: copy('label.body'),
+              hint: copy('hint.hashtags'),
+              action: h(Button, {
+                mini: true, onClick: () => onCopy(text), disabled: !text.trim(),
+                title: copy('label.copyBody'), 'aria-label': copy('label.copyBody'),
+              }, copy('label.copy')),
+            },
               h('textarea', {
                 className: 'rb-textarea', value: text,
                 placeholder: inputMode === 'raw' ? copy('placeholder.raw') : copy('placeholder.body'),
